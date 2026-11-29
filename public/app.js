@@ -1,4 +1,5 @@
 import { getSiteContent, isSupabaseConfigured } from "./supabase.js?v=__BUILD_SHA__";
+import { randomize } from "./randomize.js";
 
 /* A vitrine parte dos dados públicos e os atualiza pelo Supabase quando configurado. */
 let CONFIG = { whatsapp: "5512991239366" };
@@ -232,7 +233,9 @@ async function carregar(){
   try {
     const response = await fetch("imoveis.json", { cache: "no-cache" });
     if (!response.ok) throw new Error(`Falha ao carregar os imóveis de demonstração (${response.status}).`);
-    aplicarDados(await response.json());
+    const data = await response.json();
+    if (Array.isArray(data.imoveis)) data.imoveis = randomize(data.imoveis);
+    aplicarDados(data);
     route();
   } catch (error) {
     console.error("Não foi possível carregar os imóveis:", error);
@@ -243,6 +246,7 @@ async function carregar(){
   try {
     const data = await getSiteContent();
     if (data && Array.isArray(data.imoveis)) {
+      data.imoveis = randomize(data.imoveis);
       aplicarDados(data);
       route();
     }
